@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">SafeClipboard</string>
+    <string name="service_description">Shows Paste and Cancel after you share text to SafeClipboard. Paste inserts the shared text into the focused text field. This requires access to the active editor and, on older Android versions, its text. Shared text stays in memory and is cleared when either button is pressed. Nothing is sent over the network.</string>
+</resources>
