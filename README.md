@@ -2,6 +2,8 @@
 
 An Android app that receives shared text and displays a floating **Paste** button with **Cancel** beside it. Either button removes the overlay and clears the pending text. Sharing again displays it again; a new share replaces any previous pending text.
 
+![SafeClipboard](SafeClipboard.png)
+
 ## Use
 
 1. Install `app/build/outputs/apk/debug/app-debug.apk` (Android 8.0 or newer).
