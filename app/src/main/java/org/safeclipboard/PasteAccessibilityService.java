@@ -41,7 +41,7 @@ public final class PasteAccessibilityService extends AccessibilityService {
     @Override protected void onServiceConnected() {
         super.onServiceConnected();
         instance = new WeakReference<>(this);
-        windowManager = getSystemService(WindowManager.class);
+        windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         showOverlay();
     }
 

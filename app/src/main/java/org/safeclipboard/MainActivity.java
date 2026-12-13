@@ -1,15 +1,19 @@
 package org.safeclipboard;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 public final class MainActivity extends Activity {
     private TextView status;
@@ -21,28 +25,30 @@ public final class MainActivity extends Activity {
         int pad = dp(24);
         content.setPadding(pad, pad, pad, pad);
         content.setBackgroundColor(Color.rgb(245, 247, 244));
-        if (android.os.Build.VERSION.SDK_INT >= 30) {
-            content.setOnApplyWindowInsetsListener((view, insets) -> {
-                android.graphics.Insets bars = insets.getInsets(
-                        android.view.WindowInsets.Type.systemBars());
-                view.setPadding(pad + bars.left, pad + bars.top, pad + bars.right, pad + bars.bottom);
-                return insets;
-            });
-        } else {
-            content.setFitsSystemWindows(true);
-        }
         addText(content, "SafeClipboard", 30);
         addText(content, "Share text. Choose a field. Tap Paste.", 19);
         status = addText(content, "", 16);
-        addText(content, "1. Enable SafeClipboard in Accessibility settings.\n\n"
-                + "2. In another app, share text and choose SafeClipboard.\n\n"
-                + "3. Open the destination and tap its text field. Use the floating Paste button to insert the shared text.\n\n"
-                + "Paste and Cancel both remove the controls until you share again.", 16);
+        addText(content, getString(R.string.security_title), 20);
+        addText(content, getString(R.string.security_explanation), 16);
+        addText(content, getString(R.string.accessibility_step), 16);
         addText(content, getString(R.string.service_description), 14);
         Button enable = new Button(this);
         enable.setText("Open accessibility settings");
         enable.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         content.addView(enable);
+        addText(content, getString(R.string.battery_step), 16);
+        Button battery = new Button(this);
+        battery.setText(R.string.open_app_settings);
+        battery.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", getPackageName(), null)));
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, R.string.app_settings_unavailable, Toast.LENGTH_LONG).show();
+            }
+        });
+        content.addView(battery);
+        addText(content, getString(R.string.share_steps), 16);
         Button cancel = new Button(this);
         cancel.setText("Clear pending text");
         cancel.setOnClickListener(v -> {
@@ -61,7 +67,28 @@ public final class MainActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.addView(content);
-        setContentView(scroll);
+        FrameLayout viewport = new FrameLayout(this);
+        viewport.setBackgroundColor(Color.rgb(245, 247, 244));
+        viewport.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            viewport.setOnApplyWindowInsetsListener((view, insets) -> {
+                android.graphics.Insets visibleArea = insets.getInsets(
+                        android.view.WindowInsets.Type.systemBars()
+                                | android.view.WindowInsets.Type.ime());
+                // Resize the scroll viewport so ScrollView can reveal its focused editor.
+                // Unchanged insets must not disturb the text selection toolbar.
+                if (view.getPaddingLeft() != visibleArea.left
+                        || view.getPaddingTop() != visibleArea.top
+                        || view.getPaddingRight() != visibleArea.right
+                        || view.getPaddingBottom() != visibleArea.bottom) {
+                    view.setPadding(visibleArea.left, visibleArea.top, visibleArea.right, visibleArea.bottom);
+                }
+                return insets;
+            });
+        } else {
+            viewport.setFitsSystemWindows(true);
+        }
+        setContentView(viewport);
     }
 
     @Override protected void onResume() { super.onResume(); updateStatus(); }
